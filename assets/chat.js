@@ -211,7 +211,8 @@
         }
 
         // ---------- settings: companies, the Noviz AI key, sign out ----------
-        var companiesBox, keySection, keyIntro;
+        var companiesBox, keySection, keyIntro, subscribeLink;
+        var SUBSCRIBE_URL = "https://noviz.in/erpnext-plugin-checkout.html?platform=quickbooks";
 
         function c2qbButton() {
             var a = el("a", "nz-intuit-btn nz-c2qb");
@@ -231,6 +232,12 @@
             keySection.appendChild(el("h3", null, "Noviz AI key"));
             keyIntro = el("p", null, "");
             keySection.appendChild(keyIntro);
+            subscribeLink = el("a", "nz-new", "Subscribe: USD 45 per month");
+            subscribeLink.href = SUBSCRIBE_URL;
+            subscribeLink.target = "_blank";
+            subscribeLink.rel = "noopener";
+            subscribeLink.style.marginBottom = "8px";
+            keySection.appendChild(subscribeLink);
             panel.appendChild(keySection);
             var row = el("div", "nz-settings-row");
             var keyInput = el("input");
@@ -296,8 +303,9 @@
             companiesBox.appendChild(el("p", "nz-settings-note", companies.length ? "Add another QuickBooks Online company:" : "Connect your QuickBooks Online company:"));
             companiesBox.appendChild(c2qbButton());
             keySection.hidden = !status.connected;
+            subscribeLink.hidden = !status.connected;
             keyIntro.textContent = status.trial_ends_at
-                ? "Your free trial runs until " + formatDate(status.trial_ends_at) + ". After subscribing at noviz.in, enter the key from your email here."
+                ? "Your free trial runs until " + formatDate(status.trial_ends_at) + ". After subscribing, enter the key from your email here."
                 : "Enter the key from your noviz.in account. It is stored encrypted for this QuickBooks company.";
         }
 
@@ -390,7 +398,7 @@
                 ));
             } else {
                 addBubble("nz-agent", renderMarkdown(
-                    "QuickBooks is connected. To continue, subscribe at **noviz.in** and enter your Noviz AI key under **Settings**."
+                    "QuickBooks is connected. To continue, subscribe to Noviz for QuickBooks (USD 45 per month) at noviz.in and enter your Noviz AI key under **Settings**."
                 ));
                 settingsPanel.hidden = false;
             }
