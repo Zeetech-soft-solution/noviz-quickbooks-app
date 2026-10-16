@@ -130,6 +130,7 @@
 
 /* Line items inside a card. */
 .nz-root .erp-agent-card-row:has(.erp-agent-lines) { flex-direction: column; gap: 6px; background: var(--nz-surface); }
+.nz-root .erp-agent-card-row:has(.erp-agent-lines) .erp-agent-card-label { flex: 0 0 auto; }
 .nz-root .erp-agent-lines { margin-top: 2px; }
 .nz-root .erp-agent-lines .erp-agent-table th { position: static; }
 
