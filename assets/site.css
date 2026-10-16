@@ -30,3 +30,13 @@ footer a { color: var(--muted); margin-right: 14px; }
   h1 { font-size: 23px; }
   .secondary { display: block; margin: 14px 0 0; }
 }
+
+/* Intuit's approved button images (Connect to QuickBooks, Sign in with Intuit), with their hover images. */
+.intuit-buttons { margin: 8px 0 18px; }
+.intuit-btn { display: inline-block; height: 48px; background-repeat: no-repeat; background-size: contain; }
+.intuit-btn.c2qb { width: 274px; background-image: url("c2qb_btn.svg"); }
+.intuit-btn.c2qb:hover, .intuit-btn.c2qb:focus { background-image: url("c2qb_btn_hover.svg"); }
+.intuit-btn.siwi { width: 201px; background-image: url("siwi_btn.svg"); }
+.intuit-btn.siwi:hover, .intuit-btn.siwi:focus { background-image: url("siwi_btn_hover.svg"); }
+.start { color: var(--ink); font-weight: 500; }
+.signin-note { margin: 4px 0 6px; font-size: 14px; }
