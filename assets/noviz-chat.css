@@ -128,6 +128,11 @@
 }
 .nz-root .erp-agent-card-value { flex: 1; font-size: 13.5px; word-break: break-word; }
 
+/* Line items inside a card. */
+.nz-root .erp-agent-card-row:has(.erp-agent-lines) { flex-direction: column; gap: 6px; background: var(--nz-surface); }
+.nz-root .erp-agent-lines { margin-top: 2px; }
+.nz-root .erp-agent-lines .erp-agent-table th { position: static; }
+
 /* Charts (the spec charts carry their own inline colours; this is the frame). */
 .nz-root .erp-agent-chart {
   border: 1px solid var(--nz-line); border-radius: var(--nz-radius); padding: 14px 16px;
