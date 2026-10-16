@@ -1,0 +1,32 @@
+/* Landing and disconnect pages of Noviz AI for QuickBooks. */
+:root {
+  --ink: #1f272e; --muted: #59636e; --line: #d1d8dd; --brand: #1e7a5c; --accent: #4FBB9C;
+  --qb: #2CA01C; --qb-dark: #108000; --bg: #f6f8f7; --card: #fff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 760px; margin: 0 auto; padding: 48px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; margin-bottom: 32px; }
+.brand svg { width: 28px; height: 28px; color: var(--accent); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 32px; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
+p { color: var(--muted); margin: 0 0 16px; }
+ul { color: var(--muted); padding-left: 20px; margin: 0 0 24px; }
+li { margin-bottom: 6px; }
+.connect {
+  display: inline-flex; align-items: center; gap: 10px; background: var(--qb); color: #fff; text-decoration: none;
+  font-weight: 600; padding: 12px 22px; border-radius: 6px;
+}
+.connect:hover { background: var(--qb-dark); }
+.secondary { display: inline-block; margin-left: 14px; color: var(--brand); }
+.notice { border-left: 3px solid #e24c4c; background: #fff5f5; color: #a4262c; padding: 10px 14px; border-radius: 6px; margin-bottom: 20px; }
+.notice[hidden] { display: none; }
+footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
+footer a { color: var(--muted); margin-right: 14px; }
+@media (max-width: 600px) {
+  .wrap { padding: 28px 16px; }
+  .card { padding: 22px; }
+  h1 { font-size: 23px; }
+  .secondary { display: block; margin: 14px 0 0; }
+}

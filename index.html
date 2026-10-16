@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Noviz AI for QuickBooks</title>
+  <meta name="description" content="Noviz AI is an AI agent for QuickBooks Online: it finds, analyses, creates and updates your QuickBooks records from plain-language requests.">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/>
+        <path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/>
+      </svg>
+      Noviz AI
+    </div>
+    <div class="card">
+      <div class="notice" id="error" hidden></div>
+      <h1>The AI agent for QuickBooks Online</h1>
+      <p>Noviz AI works directly with your QuickBooks company. Ask in plain language and it retrieves, analyses and records your business data.</p>
+      <ul>
+        <li>Answers on customers, vendors, invoices, estimates, bills, purchase orders and payments</li>
+        <li>Receivables, payables and sales analysis with tables and charts</li>
+        <li>Creates estimates, invoices, bills and purchase orders after your confirmation</li>
+      </ul>
+      <a class="connect" href="connect">Connect to QuickBooks</a>
+      <a class="secondary" href="https://noviz.in/pricing.html">Get a Noviz AI key</a>
+    </div>
+    <footer>
+      <a href="https://noviz.in/">noviz.in</a>
+      <a href="https://noviz.in/privacy.html">Privacy policy</a>
+      <a href="https://noviz.in/terms.html">Terms of service</a>
+    </footer>
+  </div>
+  <script>
+    (function () {
+      var error = new URLSearchParams(window.location.search).get("error");
+      if (!error) return;
+      var box = document.getElementById("error");
+      box.textContent = error === "access_denied"
+        ? "QuickBooks access was not granted. Connect again when you are ready."
+        : "QuickBooks could not be connected (" + error + "). Please try again.";
+      box.hidden = false;
+    })();
+  </script>
+</body>
+</html>
