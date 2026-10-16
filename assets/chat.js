@@ -314,6 +314,15 @@
 
         function welcome() {
             if (!status) return;
+            if (!status.connected) {
+                var b = addBubble("nz-agent", renderMarkdown(
+                    "This QuickBooks company is not connected to Noviz AI. Connect it to start."
+                ));
+                var connect = el("a", "nz-export", "Connect to QuickBooks");
+                connect.href = "connect";
+                b.appendChild(connect);
+                return;
+            }
             if (status.configured) {
                 addBubble("nz-agent", renderMarkdown(
                     "Hello " + status.user_name + ". I can find, analyse, create and update records in QuickBooks " +
