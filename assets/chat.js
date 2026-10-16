@@ -256,6 +256,9 @@
             panel.appendChild(account);
             var note = el("p", "nz-settings-note", "Disconnecting removes Noviz AI's access to this QuickBooks company. Your QuickBooks data is not changed.");
             panel.appendChild(note);
+            var support = el("p", "nz-settings-note");
+            support.innerHTML = 'Need help? Email <a href="mailto:support@noviz.in">support@noviz.in</a>. If an error shows a QuickBooks reference, include it.';
+            panel.appendChild(support);
             return panel;
         }
 
@@ -279,8 +282,11 @@
         settingsBtn = el("button", "nz-new", "Settings");
         settingsBtn.type = "button";
         settingsBtn.onclick = function () { settingsPanel.hidden = !settingsPanel.hidden; };
+        var helpLink = el("a", "nz-new", "Help & support");
+        helpLink.href = "mailto:support@noviz.in?subject=" + encodeURIComponent("Noviz AI for QuickBooks: support");
         actions.appendChild(newBtn);
         actions.appendChild(settingsBtn);
+        actions.appendChild(helpLink);
         header.appendChild(actions);
 
         settingsPanel = buildSettings();
