@@ -34,6 +34,8 @@
 }
 .nz-root *, .nz-root *::before, .nz-root *::after { box-sizing: border-box; }
 .nz-root button { font-family: inherit; }
+/* The hidden attribute always wins over the display rules below. */
+.nz-root [hidden] { display: none !important; }
 
 /* ---------- Header ---------- */
 .nz-header {
