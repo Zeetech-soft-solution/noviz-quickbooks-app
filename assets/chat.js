@@ -145,11 +145,8 @@
                 exp.type = "button";
                 b.appendChild(exp);
             }
-            if (result && result.document && result.document.doctype && result.document.id) {
-                var open = el("button", "nz-export", "Open in QuickBooks");
-                open.type = "button";
-                open.onclick = function () { openRecord(result.document.doctype, result.document.id); };
-                b.appendChild(open);
+            if (result && result.document && result.document.doctype && (result.document.qbo_id || result.document.id)) {
+                addDocumentButtons(b, result.document);
             }
             scrollDown();
         }
@@ -164,10 +161,45 @@
             }
         }
 
-        function openRecord(doctype, id) {
-            call("open_url", { doctype: doctype, id: id }).then(function (data) {
+        function openRecord(doc) {
+            call("open_url", { doctype: doc.doctype, id: doc.id, qbo_id: doc.qbo_id }).then(function (data) {
                 if (data.url) window.open(data.url, "_blank", "noopener");
             }, showError);
+        }
+
+        var PDF_TYPES = ["Invoice", "Estimate", "SalesReceipt", "CreditMemo", "PurchaseOrder"];
+        var EMAIL_TYPES = ["Invoice", "Estimate", "SalesReceipt", "CreditMemo", "PurchaseOrder"];
+        var DOC_LABELS = { Invoice: "invoice", Estimate: "estimate", SalesReceipt: "sales receipt", CreditMemo: "credit memo", PurchaseOrder: "purchase order" };
+
+        // Under a single document: open it in QuickBooks, download QuickBooks' PDF, or have QuickBooks email it.
+        function addDocumentButtons(bubble, doc) {
+            var open = el("button", "nz-export", "Open in QuickBooks");
+            open.type = "button";
+            open.onclick = function () { openRecord(doc); };
+            bubble.appendChild(open);
+            if (!doc.qbo_id) return;
+            if (PDF_TYPES.indexOf(doc.doctype) !== -1) {
+                var pdf = el("a", "nz-export", "Download PDF");
+                pdf.href = API + "pdf?doctype=" + encodeURIComponent(doc.doctype) + "&qbo_id=" + encodeURIComponent(doc.qbo_id);
+                bubble.appendChild(pdf);
+            }
+            if (EMAIL_TYPES.indexOf(doc.doctype) !== -1) {
+                var label = DOC_LABELS[doc.doctype] || "document";
+                var email = el("button", "nz-export", "Email " + label + " to customer");
+                email.type = "button";
+                email.onclick = function () {
+                    if (email.getAttribute("data-confirm") !== "1") {
+                        email.setAttribute("data-confirm", "1");
+                        email.textContent = "Click again to send the " + label + " from QuickBooks";
+                        return;
+                    }
+                    email.disabled = true;
+                    call("email", { doctype: doc.doctype, qbo_id: doc.qbo_id }).then(function (r) {
+                        email.textContent = "Sent" + (r.sent_to ? " to " + r.sent_to : "");
+                    }, function (err) { email.disabled = false; showError(err); });
+                };
+                bubble.appendChild(email);
+            }
         }
 
         function send(text, showAsUser) {
