@@ -185,7 +185,8 @@
             }
             if (EMAIL_TYPES.indexOf(doc.doctype) !== -1) {
                 var label = DOC_LABELS[doc.doctype] || "document";
-                var email = el("button", "nz-export", "Email " + label + " to customer");
+                var recipient = doc.doctype === "PurchaseOrder" ? "vendor" : "customer";
+                var email = el("button", "nz-export", "Email " + label + " to " + recipient);
                 email.type = "button";
                 email.onclick = function () {
                     if (email.getAttribute("data-confirm") !== "1") {
