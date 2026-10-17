@@ -203,13 +203,22 @@
             }
         }
 
+        // A long question runs in several short requests: while the server
+        // answers "working", continue the same turn until the answer is final.
+        function untilFinal(result) {
+            if (result && result.status === "working" && result.turnId) {
+                return call("continue", { turn_id: result.turnId }).then(untilFinal);
+            }
+            return result;
+        }
+
         function send(text, showAsUser) {
             text = (text || "").trim();
             if (!text || busy) return;
             if (showAsUser !== false) addBubble("nz-user", escapeHtml(text));
             input.value = "";
             setBusy(true);
-            call("send", { prompt: text, previous_turn_id: lastTurnId }).then(showResult, showError);
+            call("send", { prompt: text, previous_turn_id: lastTurnId }).then(untilFinal).then(showResult, showError);
         }
 
         // A "Show more" button carries the exact next call ({tool, args}), so it
@@ -219,7 +228,7 @@
             var query;
             try { query = JSON.parse(btn.getAttribute("data-query")); } catch (e) { return send(btn.getAttribute("data-action"), true); }
             setBusy(true);
-            call("next_page", { tool: query.tool, args: query.args }).then(showResult, showError);
+            call("next_page", { tool: query.tool, args: query.args }).then(untilFinal).then(showResult, showError);
         }
 
         // Export PDF prints just this answer (the browser's own save as PDF).
