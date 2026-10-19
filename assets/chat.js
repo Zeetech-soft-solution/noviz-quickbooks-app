@@ -253,7 +253,7 @@
         }
 
         // ---------- settings: companies, the Noviz AI key, sign out ----------
-        var companiesBox, keySection, keyIntro, subscribeLink;
+        var companiesBox, keySection, keyIntro, keyInput, subscribeLink;
         var SUBSCRIBE_URL = "https://noviz.in/erpnext-plugin-checkout.html?platform=quickbooks";
 
         function c2qbButton() {
@@ -282,7 +282,7 @@
             keySection.appendChild(subscribeLink);
             panel.appendChild(keySection);
             var row = el("div", "nz-settings-row");
-            var keyInput = el("input");
+            keyInput = el("input");
             keyInput.type = "password";
             keyInput.autocomplete = "off";
             keyInput.placeholder = "Noviz AI key";
@@ -349,6 +349,8 @@
             keyIntro.textContent = status.trial_ends_at
                 ? "Your free trial runs until " + formatDate(status.trial_ends_at) + ". After subscribing, enter the key from your email here."
                 : "Enter the key from your noviz.in account. It is stored encrypted for this QuickBooks company.";
+            // a saved key shows as dots; the key itself never comes back to the page
+            keyInput.placeholder = status.configured ? "••••••••••••••••••••" : "Noviz AI key";
         }
 
         function switchCompany(realmId) {
