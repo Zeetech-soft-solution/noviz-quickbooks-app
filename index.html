@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Noviz AI for QuickBooks</title>
+  <title>Sign in | Noviz AI</title>
   <meta name="description" content="Noviz AI is an AI agent for QuickBooks Online: it finds, analyses, creates and updates your QuickBooks records from plain-language requests.">
-  <link rel="stylesheet" href="assets/site.css?v=20261017a">
+  <link rel="stylesheet" href="assets/site.css?v=20261020a">
 </head>
 <body>
   <div class="wrap">
@@ -16,22 +16,36 @@
       </svg>
       Noviz AI
     </div>
-    <div class="card">
-      <div class="notice" id="error" hidden></div>
-      <h1>The AI agent for QuickBooks Online</h1>
-      <p>Noviz AI works directly with your QuickBooks company. Ask in plain language and it retrieves, analyses and records your business data.</p>
-      <ul>
-        <li>Answers on customers, vendors, invoices, estimates, bills, purchase orders and payments</li>
-        <li>Receivables, payables and sales analysis with tables and charts</li>
-        <li>Creates estimates, invoices, bills and purchase orders after your confirmation</li>
-      </ul>
-      <p class="start">Start your free trial by connecting your QuickBooks Online company. No payment details are needed.</p>
-      <div class="intuit-buttons">
-        <a class="intuit-btn c2qb" href="connect" aria-label="Connect to QuickBooks"></a>
+    <div class="layout">
+      <div class="card">
+        <div class="notice ok" id="info" hidden></div>
+        <div class="notice" id="error" hidden></div>
+        <h1>Sign in to Noviz AI</h1>
+        <form id="signin-form" class="signin-form" novalidate>
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="username" required>
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="submit" class="connect" id="signin-btn">Sign in</button>
+          <p class="form-links">
+            <a href="https://noviz.in/login.html" target="_blank" rel="noopener">Forgot password</a>
+            <a href="https://noviz.in/login.html" target="_blank" rel="noopener">Create a Noviz account</a>
+          </p>
+        </form>
+        <div class="divider"><span>or</span></div>
+        <div class="intuit-buttons">
+          <a class="intuit-btn siwi" href="signin" aria-label="Sign in with Intuit"></a>
+        </div>
       </div>
-      <p class="signin-note">Already using Noviz AI?</p>
-      <div class="intuit-buttons">
-        <a class="intuit-btn siwi" href="signin" aria-label="Sign in with Intuit"></a>
+      <div class="about">
+        <h2>The AI agent for QuickBooks Online</h2>
+        <p>Noviz AI works directly with your QuickBooks company. Ask in plain language and it retrieves, analyses and records your business data.</p>
+        <ul>
+          <li>Answers on customers, vendors, invoices, estimates, bills, purchase orders and payments</li>
+          <li>Receivables, payables and sales analysis with tables and charts</li>
+          <li>Creates estimates, invoices, bills and purchase orders after your confirmation</li>
+        </ul>
+        <p>After signing in, connect your QuickBooks Online company from inside Noviz AI. Your first company starts a free trial; no payment details are needed.</p>
       </div>
     </div>
     <footer>
@@ -43,13 +57,46 @@
   </div>
   <script>
     (function () {
-      var error = new URLSearchParams(window.location.search).get("error");
-      if (!error) return;
-      var box = document.getElementById("error");
-      box.textContent = error === "access_denied"
-        ? "QuickBooks access was not granted. Connect again when you are ready."
-        : "QuickBooks could not be connected (" + error + "). Please try again.";
-      box.hidden = false;
+      var params = new URLSearchParams(window.location.search);
+      var errorBox = document.getElementById("error");
+      function showError(text) { errorBox.textContent = text; errorBox.hidden = false; }
+
+      var error = params.get("error");
+      if (error) {
+        showError(error === "access_denied"
+          ? "Intuit access was not granted. Try again when you are ready."
+          : "Intuit could not complete the request (" + error + "). Please try again.");
+      }
+      if (params.get("signed_out")) {
+        var info = document.getElementById("info");
+        info.textContent = "You have signed out of Noviz AI. Your QuickBooks companies stay connected.";
+        info.hidden = false;
+      }
+
+      var form = document.getElementById("signin-form");
+      var button = document.getElementById("signin-btn");
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        errorBox.hidden = true;
+        var email = form.email.value.trim();
+        var password = form.password.value;
+        if (!email || !password) return showError("Please enter your email address and password.");
+        button.disabled = true;
+        fetch("login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ email: email, password: password })
+        }).then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (data) {
+            if (!r.ok) throw new Error(data.error || "Could not sign in.");
+            window.location.href = data.next || "app";
+          });
+        }).catch(function (err) {
+          button.disabled = false;
+          showError(err.message);
+        });
+      });
     })();
   </script>
 </body>

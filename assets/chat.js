@@ -155,9 +155,10 @@
             setBusy(false);
             var b = addBubble("nz-agent nz-error", escapeHtml((err && err.message) || "Something went wrong. Please try again."));
             if (err && err.reconnect) {
-                var a = el("a", "nz-export", "Connect to QuickBooks");
-                a.href = "connect";
-                b.appendChild(a);
+                var open = el("button", "nz-export", "Open QuickBooks companies");
+                open.type = "button";
+                open.onclick = function () { loadStatus(false); settingsPanel.hidden = false; };
+                b.appendChild(open);
             }
         }
 
@@ -252,8 +253,8 @@
             if (printBtn) { e.preventDefault(); return printOnly(printBtn.closest(".nz-msg")); }
         }
 
-        // ---------- settings: companies, the Noviz AI key, sign out ----------
-        var companiesBox, keySection, keyIntro, keyInput, subscribeLink;
+        // ---------- settings: companies, the Noviz AI key ----------
+        var companiesBox, keySection, keyIntro, keyInput, subscribeLink, addDialog, accountLine;
         var SUBSCRIBE_URL = "https://noviz.in/erpnext-plugin-checkout.html?platform=quickbooks";
 
         function c2qbButton() {
@@ -263,10 +264,38 @@
             return a;
         }
 
+        /** Add company: a dialog with the Connect to QuickBooks button (Intuit's accountant-ready pattern). */
+        function buildAddDialog() {
+            var overlay = el("div", "nz-dialog-overlay");
+            overlay.hidden = true;
+            var dialog = el("div", "nz-dialog");
+            dialog.setAttribute("role", "dialog");
+            dialog.setAttribute("aria-modal", "true");
+            dialog.setAttribute("aria-label", "Add a QuickBooks company");
+            var head = el("div", "nz-dialog-head");
+            head.appendChild(el("h3", null, "Add a QuickBooks company"));
+            var close = el("button", "nz-dialog-close", "\u00d7");
+            close.type = "button";
+            close.setAttribute("aria-label", "Close");
+            close.onclick = function () { overlay.hidden = true; };
+            head.appendChild(close);
+            dialog.appendChild(head);
+            dialog.appendChild(el("p", null, "Choose the QuickBooks Online company on the next screen and authorize Noviz AI."));
+            dialog.appendChild(c2qbButton());
+            overlay.appendChild(dialog);
+            overlay.onclick = function (e) { if (e.target === overlay) overlay.hidden = true; };
+            document.addEventListener("keydown", function (e) { if (e.key === "Escape") overlay.hidden = true; });
+            return overlay;
+        }
+
         function buildSettings() {
             var panel = el("div", "nz-settings");
             panel.hidden = true;
-            panel.appendChild(el("h3", null, "QuickBooks companies"));
+            accountLine = el("p", "nz-settings-note nz-account-line", "");
+            panel.appendChild(accountLine);
+            var companiesHead = el("div", "nz-settings-head");
+            companiesHead.appendChild(el("h3", null, "QuickBooks companies"));
+            panel.appendChild(companiesHead);
             companiesBox = el("div", "nz-companies");
             panel.appendChild(companiesBox);
 
@@ -301,33 +330,54 @@
             row.appendChild(save);
             keySection.appendChild(row);
 
-            var account = el("div", "nz-settings-row");
-            account.style.marginTop = "14px";
-            var logout = el("button", "nz-new", "Sign out");
-            logout.type = "button";
-            logout.onclick = function () { call("logout", {}).then(function () { window.location.href = "./"; }); };
-            account.appendChild(logout);
-            panel.appendChild(account);
-            panel.appendChild(el("p", "nz-settings-note", "Signing out keeps your QuickBooks connection. Disconnecting removes Noviz AI's access to that QuickBooks company; your QuickBooks data is not changed."));
+            panel.appendChild(el("p", "nz-settings-note", "Sign out (top right) ends your Noviz AI session only; your QuickBooks companies stay connected. Disconnect from QuickBooks removes Noviz AI's access to that company; your QuickBooks data is not changed."));
             var support = el("p", "nz-settings-note");
             support.innerHTML = 'Need help? Email <a href="mailto:support@noviz.in">support@noviz.in</a>. If an error shows a QuickBooks reference, include it.';
             panel.appendChild(support);
             return panel;
         }
 
-        /** One row per connected company: open it, or disconnect it from QuickBooks; then Connect to QuickBooks to add one. */
+        /**
+         * Before any connection: the Connect to QuickBooks button. Once a company
+         * is connected the button is hidden: each company is listed with its
+         * Disconnect from QuickBooks button, and Add company opens the dialog
+         * with Connect to QuickBooks for another company.
+         */
         function renderCompanies() {
+            accountLine.textContent = "Signed in as " + (status.email || status.user_name) +
+                (status.signed_in_with === "noviz" ? " (Noviz account)" : " (Intuit)") +
+                (status.subscription_ends_at ? " · Noviz AI subscription until " + formatDate(status.subscription_ends_at) : "");
             companiesBox.innerHTML = "";
+            addDialog.hidden = true;
             var companies = status.companies || [];
-            companies.forEach(function (c) {
+            if (!companies.length) {
+                companiesBox.appendChild(el("p", "nz-settings-note", "No QuickBooks company is connected. Connect your QuickBooks Online company to start."));
+                companiesBox.appendChild(c2qbButton());
+            } else {
+                var table = el("div", "nz-company-table");
+                var headRow = el("div", "nz-company nz-company-headrow");
+                ["Company", "Status", "Last opened", ""].forEach(function (h) { headRow.appendChild(el("span", null, h)); });
+                table.appendChild(headRow);
+                companies.forEach(function (c) { table.appendChild(companyRow(c)); });
+                companiesBox.appendChild(table);
+                var add = el("button", "nz-new nz-add-company", "+ Add company");
+                add.type = "button";
+                add.onclick = function () { addDialog.hidden = false; };
+                companiesBox.appendChild(add);
+            }
+
+            function companyRow(c) {
                 var row = el("div", "nz-company");
                 var current = c.realm_id === status.realm_id;
-                row.appendChild(el("span", "nz-company-name", (c.company_name || ("Company " + c.realm_id)) + (current ? " (open)" : "")));
+                row.appendChild(el("span", "nz-company-name", c.company_name || ("Company " + c.realm_id)));
+                row.appendChild(el("span", "nz-company-status", current ? "Connected \u00b7 open" : "Connected"));
+                row.appendChild(el("span", "nz-company-date", c.last_used_at ? formatDate(c.last_used_at) : ""));
+                var actions = el("span", "nz-company-actions");
                 if (!current) {
                     var open = el("button", "nz-new", "Open");
                     open.type = "button";
                     open.onclick = function () { switchCompany(c.realm_id); };
-                    row.appendChild(open);
+                    actions.appendChild(open);
                 }
                 var disconnect = el("button", "nz-new nz-danger", "Disconnect from QuickBooks");
                 disconnect.type = "button";
@@ -337,13 +387,21 @@
                         disconnect.textContent = "Click again to disconnect";
                         return;
                     }
-                    call("disconnect", { realm_id: c.realm_id }).then(function () { justDisconnected = true; loadStatus(true); }, showError);
+                    disconnect.disabled = true;
+                    call("disconnect", { realm_id: c.realm_id }).then(function () {
+                        if (current) justDisconnected = true;
+                        loadStatus(current);
+                    }, function (err) {
+                        disconnect.disabled = false;
+                        disconnect.removeAttribute("data-confirm");
+                        disconnect.textContent = "Disconnect from QuickBooks";
+                        showError(err);
+                    });
                 };
-                row.appendChild(disconnect);
-                companiesBox.appendChild(row);
-            });
-            companiesBox.appendChild(el("p", "nz-settings-note", companies.length ? "Add another QuickBooks Online company:" : "Connect your QuickBooks Online company:"));
-            companiesBox.appendChild(c2qbButton());
+                actions.appendChild(disconnect);
+                row.appendChild(actions);
+                return row;
+            }
             keySection.hidden = !status.connected;
             subscribeLink.hidden = !status.connected;
             keyIntro.textContent = status.trial_ends_at
@@ -388,12 +446,18 @@
         settingsBtn.type = "button";
         settingsBtn.onclick = function () { settingsPanel.hidden = !settingsPanel.hidden; };
         var helpLink = el("a", "nz-new", "Help & support");
-        helpLink.href = "mailto:support@noviz.in?subject=" + encodeURIComponent("Noviz AI for QuickBooks: support");
+        helpLink.href = "mailto:support@noviz.in?subject=" + encodeURIComponent("Noviz AI: support");
+        var signOutBtn = el("button", "nz-new", "Sign out");
+        signOutBtn.type = "button";
+        signOutBtn.title = "Sign out of Noviz AI. Your QuickBooks companies stay connected.";
+        signOutBtn.onclick = function () { call("logout", {}).then(function () { window.location.href = "./?signed_out=1"; }, showError); };
         actions.appendChild(newBtn);
         actions.appendChild(settingsBtn);
         actions.appendChild(helpLink);
+        actions.appendChild(signOutBtn);
         header.appendChild(actions);
 
+        addDialog = buildAddDialog();
         settingsPanel = buildSettings();
         list = el("div", "nz-list");
         list.addEventListener("click", onListClick);
@@ -415,6 +479,7 @@
         root.appendChild(settingsPanel);
         root.appendChild(list);
         root.appendChild(composer);
+        root.appendChild(addDialog);
         container.appendChild(root);
 
         var justDisconnected = /[?&]disconnected=1/.test(window.location.search);
@@ -422,16 +487,14 @@
         function welcome() {
             if (!status) return;
             if (!status.connected) {
-                // Before a connection: the Connect to QuickBooks button. Once connected it is hidden.
+                // No company open: the companies list (Connect to QuickBooks, or Add company) opens above the chat.
                 var text = justDisconnected
                     ? "Noviz AI is disconnected from your QuickBooks company. Your QuickBooks data has not been changed. You can connect again at any time."
                     : (status.companies || []).length
-                        ? "Choose a company under Settings, or connect another QuickBooks Online company."
-                        : "Welcome " + status.user_name + ". Connect your QuickBooks Online company to start your free trial.";
-                var b = addBubble("nz-agent", renderMarkdown(text));
-                var row = el("div", "nz-connect-row");
-                row.appendChild(c2qbButton());
-                b.appendChild(row);
+                        ? "Open one of your QuickBooks companies above, or add another company."
+                        : "Welcome " + status.user_name + ". Connect your QuickBooks Online company above to start your free trial.";
+                addBubble("nz-agent", renderMarkdown(text));
+                settingsPanel.hidden = false;
                 return;
             }
             if (status.configured) {
@@ -442,7 +505,7 @@
                 ));
             } else {
                 addBubble("nz-agent", renderMarkdown(
-                    "QuickBooks is connected. To continue, subscribe to Noviz for QuickBooks (USD 45 per month) at noviz.in and enter your Noviz AI key under **Settings**."
+                    "QuickBooks is connected. To continue, subscribe to Noviz AI (USD 45 per month) at noviz.in and enter your Noviz AI key under **Settings**."
                 ));
                 settingsPanel.hidden = false;
             }

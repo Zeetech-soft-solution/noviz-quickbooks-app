@@ -25,7 +25,30 @@ html, body { height: 100%; margin: 0; background: #ffffff; }
 .nz-connect-row { margin-top: 12px; }
 
 /* Connected companies (QuickBooks Online Accountant) and the header company switcher. */
-.nz-company { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-bottom: 1px solid var(--nz-line); }
+.nz-company { align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--nz-line); }
 .nz-company-name { flex: 1; min-width: 160px; font-weight: 600; }
 .nz-companies .nz-intuit-btn { margin: 4px 0 2px; }
 .nz-company-select { max-width: 220px; padding-right: 8px; }
+
+/* Companies list (Intuit 6.2): one row per company with Disconnect from QuickBooks, then Add company. */
+.nz-company-table { margin: 4px 0 10px; }
+.nz-company { display: grid; grid-template-columns: minmax(140px, 2fr) minmax(110px, 1fr) minmax(110px, 1fr) auto; }
+.nz-company-headrow { font-size: 12px; color: var(--nz-muted); font-weight: 600; padding: 4px 0; }
+.nz-company-status { color: var(--nz-brand); font-size: 13px; }
+.nz-company-date { color: var(--nz-ink-2); font-size: 13px; }
+.nz-company-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.nz-add-company { margin-top: 4px; }
+@media (max-width: 640px) {
+  .nz-company { grid-template-columns: 1fr; gap: 4px; }
+  .nz-company-headrow { display: none; }
+  .nz-company-actions { justify-content: flex-start; }
+}
+
+/* Add company dialog: the Connect to QuickBooks button for another company. */
+.nz-dialog-overlay { position: fixed; inset: 0; background: rgba(16, 24, 32, 0.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.nz-dialog-overlay[hidden] { display: none; }
+.nz-dialog { background: #fff; border-radius: 12px; padding: 18px 20px 22px; max-width: 380px; width: 100%; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2); }
+.nz-dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.nz-dialog-head h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.nz-dialog p { margin: 0 0 14px; color: var(--nz-ink-2); font-size: 13px; }
+.nz-dialog-close { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--nz-muted); padding: 2px 6px; }
