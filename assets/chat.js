@@ -262,7 +262,7 @@
 
         // ---------- settings: companies, the Noviz AI key ----------
         var companiesBox, keySection, keyIntro, keyInput, subscribeLink, addDialog, accountLine, companiesView, companiesBtn, addCompanyBtn, composer;
-        var SUBSCRIBE_URL = "https://noviz.in/erpnext-plugin-checkout.html?platform=quickbooks";
+        var SUBSCRIBE_URL = "https://noviz.in/erpnext-plugin-checkout.html?platform=quickbooks&next=%2Fqb-api%2Fapp";
 
         function c2qbButton() {
             var a = el("a", "nz-intuit-btn nz-c2qb");
