@@ -24,31 +24,48 @@ html, body { height: 100%; margin: 0; background: #ffffff; }
 .nz-c2qb:hover, .nz-c2qb:focus { background-image: url("c2qb_btn_hover.svg"); }
 .nz-connect-row { margin-top: 12px; }
 
-/* Connected companies (QuickBooks Online Accountant) and the header company switcher. */
-.nz-company { align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--nz-line); }
-.nz-company-name { flex: 1; min-width: 160px; font-weight: 600; }
-.nz-companies .nz-intuit-btn { margin: 4px 0 2px; }
+/* Companies page (Intuit 6.2): the connected companies, Add company, Disconnect from QuickBooks per company. */
 .nz-company-select { max-width: 220px; padding-right: 8px; }
-
-/* Companies list (Intuit 6.2): one row per company with Disconnect from QuickBooks, then Add company. */
-.nz-company-table { margin: 4px 0 10px; }
-.nz-company { display: grid; grid-template-columns: minmax(140px, 2fr) minmax(110px, 1fr) minmax(110px, 1fr) auto; }
-.nz-company-headrow { font-size: 12px; color: var(--nz-muted); font-weight: 600; padding: 4px 0; }
-.nz-company-status { color: var(--nz-brand); font-size: 13px; }
-.nz-company-date { color: var(--nz-ink-2); font-size: 13px; }
-.nz-company-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-.nz-add-company { margin-top: 4px; }
-@media (max-width: 640px) {
-  .nz-company { grid-template-columns: 1fr; gap: 4px; }
-  .nz-company-headrow { display: none; }
-  .nz-company-actions { justify-content: flex-start; }
+.nz-header-actions .nz-active { border-color: var(--nz-brand); color: var(--nz-brand); }
+.nz-companies-view { flex: 1; overflow-y: auto; padding: 4px 2px 12px; }
+.nz-companies-view[hidden], .nz-list[hidden], .nz-composer[hidden] { display: none; }
+.nz-companies-bar { margin-bottom: 14px; }
+.nz-back { border: 0; background: none; color: var(--nz-brand); font: inherit; font-size: 13px; cursor: pointer; padding: 0; margin-bottom: 6px; }
+.nz-companies-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.nz-companies-title h2 { margin: 0; font-size: 18px; font-weight: 650; }
+.nz-add-company {
+  border: 0; border-radius: 8px; background: var(--nz-brand); color: #fff; font: inherit; font-size: 13px; font-weight: 600;
+  padding: 8px 14px; cursor: pointer;
 }
+.nz-add-company:hover { filter: brightness(0.92); }
+.nz-add-company[hidden] { display: none; }
+.nz-table-scroll { overflow-x: auto; border: 1px solid var(--nz-line); border-radius: var(--nz-radius); }
+.nz-company-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.nz-company-table th { text-align: left; font-weight: 600; color: var(--nz-ink-2); background: var(--nz-soft); padding: 10px 12px; white-space: nowrap; border-bottom: 1px solid var(--nz-line); }
+.nz-company-table td { padding: 12px; border-bottom: 1px solid var(--nz-line); vertical-align: middle; white-space: nowrap; }
+.nz-company-table tr:last-child td { border-bottom: 0; }
+.nz-company-name { font-weight: 600; }
+.nz-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: #e7f5ef; color: var(--nz-brand); font-size: 11px; font-weight: 600; }
+.nz-company-status { color: #108000; font-weight: 600; }
+.nz-company-actions { text-align: right; }
+.nz-company-actions .nz-new { margin-right: 8px; }
+.nz-link-danger { border: 0; background: none; color: var(--nz-danger); font: inherit; font-size: 13px; cursor: pointer; padding: 4px 0; }
+.nz-link-danger:hover { text-decoration: underline; }
+.nz-link-danger:disabled { opacity: 0.6; cursor: default; }
+.nz-companies-empty { border: 1px dashed var(--nz-line-strong); border-radius: var(--nz-radius); padding: 28px 20px; text-align: center; }
+.nz-companies-empty p { margin: 0 0 14px; color: var(--nz-ink-2); }
+.nz-account-line { margin-top: 0; }
 
-/* Add company dialog: the Connect to QuickBooks button for another company. */
+/* Connect a company window: the Connect to QuickBooks button and how to connect. */
 .nz-dialog-overlay { position: fixed; inset: 0; background: rgba(16, 24, 32, 0.45); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
 .nz-dialog-overlay[hidden] { display: none; }
-.nz-dialog { background: #fff; border-radius: 12px; padding: 18px 20px 22px; max-width: 380px; width: 100%; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2); }
-.nz-dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.nz-dialog { background: #fff; border-radius: 12px; padding: 16px 20px 22px; max-width: 400px; width: 100%; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2); }
+.nz-dialog-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
 .nz-dialog-head h3 { margin: 0; font-size: 15px; font-weight: 650; }
-.nz-dialog p { margin: 0 0 14px; color: var(--nz-ink-2); font-size: 13px; }
 .nz-dialog-close { border: 0; background: none; font-size: 22px; line-height: 1; cursor: pointer; color: var(--nz-muted); padding: 2px 6px; }
+.nz-dialog-body { text-align: center; }
+.nz-howto { margin-top: 14px; text-align: left; font-size: 13px; color: var(--nz-ink-2); }
+.nz-howto summary { cursor: pointer; color: #0077c5; text-align: center; list-style: none; }
+.nz-howto summary::-webkit-details-marker { display: none; }
+.nz-howto ol { margin: 10px 0 0; padding-left: 20px; }
+.nz-howto li { margin-bottom: 4px; }
