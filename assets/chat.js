@@ -457,9 +457,9 @@
             }
             keySection.hidden = !status.connected;
             subscribeLink.hidden = !status.connected;
-            keyIntro.textContent = status.trial_ends_at
-                ? "Your free trial runs until " + formatDate(status.trial_ends_at) + ". After subscribing, enter the key from your email here."
-                : "Enter the key from your noviz.in account. It is stored encrypted for this QuickBooks company.";
+            keyIntro.textContent = status.configured
+                ? "Your Noviz AI key is saved for this QuickBooks company. Enter a new key here to replace it."
+                : "You are not subscribed to Noviz AI. Subscribe at noviz.in (USD 45 per month); the key is emailed to you. Enter it here. It is stored encrypted for this QuickBooks company.";
             // a saved key shows as dots; the key itself never comes back to the page
             keyInput.placeholder = status.configured ? "••••••••••••••••••••" : "Noviz AI key";
         }
@@ -552,20 +552,19 @@
                     ? "Noviz AI is disconnected from your QuickBooks company. Your QuickBooks data has not been changed. You can connect again at any time."
                     : (status.companies || []).length
                         ? "Open one of your QuickBooks companies, or add another company."
-                        : "Welcome " + status.user_name + ". Connect your QuickBooks Online company to start your free trial.";
+                        : "Welcome " + status.user_name + ". Connect your QuickBooks Online company to start.";
                 addBubble("nz-agent", renderMarkdown(text));
                 showCompanies(true);
                 return;
             }
             if (status.configured) {
-                var trial = status.trial_ends_at ? " Your free trial runs until **" + formatDate(status.trial_ends_at) + "**." : "";
                 addBubble("nz-agent", renderMarkdown(
                     "Hello " + status.user_name + ". I can find, analyse, create and update records in QuickBooks " +
-                    "for " + (status.company_name || "your company") + "." + trial + " What would you like to do?"
+                    "for " + (status.company_name || "your company") + ". What would you like to do?"
                 ));
             } else {
                 addBubble("nz-agent", renderMarkdown(
-                    "QuickBooks is connected. To continue, subscribe to Noviz AI (USD 45 per month) at noviz.in and enter your Noviz AI key under **Settings**."
+                    "QuickBooks is connected. You are not subscribed to Noviz AI. Subscribe at noviz.in (USD 45 per month) to receive your Noviz AI key, then enter it under **Settings**."
                 ));
                 settingsPanel.hidden = false;
             }
@@ -574,9 +573,8 @@
         function loadStatus(greet) {
             call("status").then(function (s) {
                 status = s;
-                var trial = s.trial_ends_at ? " · Free trial until " + formatDate(s.trial_ends_at) : "";
                 subtitle.textContent = (s.company_name ? s.company_name + " · " : "") + "QuickBooks Online" +
-                    (s.environment === "sandbox" ? " (sandbox)" : "") + trial;
+                    (s.environment === "sandbox" ? " (sandbox)" : "");
                 var companies = s.companies || [];
                 companySelect.innerHTML = "";
                 companies.forEach(function (c) {
