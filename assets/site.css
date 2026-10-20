@@ -59,3 +59,4 @@ footer .trademark { margin: 10px 0 0; font-size: 12px; }
 .notice.ok { border-left-color: var(--brand); background: #f0faf6; color: #17644b; }
 .card h1 { font-size: 24px; }
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+.signup-line { margin: 18px 0 0; font-size: 14px; text-align: center; color: var(--muted); }
