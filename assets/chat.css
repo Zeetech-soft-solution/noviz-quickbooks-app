@@ -39,6 +39,10 @@ html, body { height: 100%; margin: 0; background: #ffffff; }
 }
 .nz-add-company:hover { filter: brightness(0.92); }
 .nz-add-company[hidden] { display: none; }
+.nz-companies-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.nz-companies-actions[hidden] { display: none; }
+.nz-howto-link { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; color: #0077c5; cursor: pointer; }
+.nz-howto-link:hover { text-decoration: underline; }
 .nz-table-scroll { overflow-x: auto; border: 1px solid var(--nz-line); border-radius: var(--nz-radius); }
 .nz-company-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .nz-company-table th { text-align: left; font-weight: 600; color: var(--nz-ink-2); background: var(--nz-soft); padding: 10px 12px; white-space: nowrap; border-bottom: 1px solid var(--nz-line); }

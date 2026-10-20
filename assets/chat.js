@@ -278,9 +278,9 @@
             var dialog = el("div", "nz-dialog");
             dialog.setAttribute("role", "dialog");
             dialog.setAttribute("aria-modal", "true");
-            dialog.setAttribute("aria-label", "Connect a company");
+            dialog.setAttribute("aria-label", "Connect Organization");
             var head = el("div", "nz-dialog-head");
-            head.appendChild(el("h3", null, "Connect a company"));
+            head.appendChild(el("h3", null, "Connect Organization"));
             var close = el("button", "nz-dialog-close", "\u00d7");
             close.type = "button";
             close.setAttribute("aria-label", "Close");
@@ -290,7 +290,7 @@
             var center = el("div", "nz-dialog-body");
             center.appendChild(c2qbButton());
             var how = el("details", "nz-howto");
-            how.appendChild(el("summary", null, "How to connect with QuickBooks?"));
+            how.appendChild(el("summary", null, "How to connect with QuickBooks app?"));
             var steps = el("ol");
             ["Select Connect to QuickBooks and sign in with your Intuit account.",
              "Choose the QuickBooks Online company to connect.",
@@ -315,9 +315,16 @@
             bar.appendChild(back);
             var titleRow = el("div", "nz-companies-title");
             titleRow.appendChild(el("h2", null, "QuickBooks companies"));
-            addCompanyBtn = el("button", "nz-add-company", "+ Add company");
-            addCompanyBtn.type = "button";
-            addCompanyBtn.onclick = function () { addDialog.hidden = false; };
+            // Add company, with the how-to link above it (Intuit's accountant-ready example).
+            addCompanyBtn = el("div", "nz-companies-actions");
+            var howTo = el("button", "nz-howto-link", "How to add a company?");
+            howTo.type = "button";
+            howTo.onclick = function () { addDialog.hidden = false; addDialog.querySelector(".nz-howto").open = true; };
+            addCompanyBtn.appendChild(howTo);
+            var add = el("button", "nz-add-company", "+ Add company");
+            add.type = "button";
+            add.onclick = function () { addDialog.hidden = false; };
+            addCompanyBtn.appendChild(add);
             titleRow.appendChild(addCompanyBtn);
             bar.appendChild(titleRow);
             view.appendChild(bar);
@@ -403,7 +410,7 @@
                 var table = el("table", "nz-company-table");
                 var thead = el("thead");
                 var hr = el("tr");
-                ["Company name", "Connected by", "Status", "Connected on", "Last opened", "Action"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
+                ["Company name", "Admin email", "Status", "Last used", "Action"].forEach(function (h) { hr.appendChild(el("th", null, h)); });
                 thead.appendChild(hr);
                 table.appendChild(thead);
                 var tbody = el("tbody");
@@ -422,7 +429,6 @@
                 tr.appendChild(name);
                 tr.appendChild(el("td", null, c.connected_by || "-"));
                 tr.appendChild(el("td", "nz-company-status", "\u2713 Active"));
-                tr.appendChild(el("td", null, c.connected_at ? formatDate(c.connected_at) : "-"));
                 tr.appendChild(el("td", null, c.last_used_at ? formatDate(c.last_used_at) : "-"));
                 var actionsCell = el("td", "nz-company-actions");
                 if (!current) {
