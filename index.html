@@ -35,7 +35,7 @@
         <div class="intuit-buttons">
           <a class="intuit-btn siwi" href="signin" aria-label="Sign in with Intuit"></a>
         </div>
-        <p class="signup-line">Don't have an account yet? <a href="https://noviz.in/register.html" target="_blank" rel="noopener">Create a Noviz account</a></p>
+        <p class="signup-line">Don't have an account yet? <a href="https://noviz.in/register.html?next=%2Fqb-api%2F%3Fregistered%3D1">Create a Noviz account</a></p>
       </div>
       <div class="about">
         <h2>The AI agent for QuickBooks Online</h2>
@@ -67,6 +67,11 @@
         showError(error === "access_denied"
           ? "Intuit access was not granted. Try again when you are ready."
           : "Intuit could not complete the request (" + error + "). Please try again.");
+      }
+      if (params.get("registered")) {
+        var ready = document.getElementById("info");
+        ready.textContent = "Your Noviz account is ready. Sign in with the email address and password you registered.";
+        ready.hidden = false;
       }
       if (params.get("signed_out")) {
         var info = document.getElementById("info");
