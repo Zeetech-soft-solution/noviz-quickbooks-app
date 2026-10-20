@@ -601,6 +601,10 @@
 
         loadStatus(true);
         input.focus();
+        // Back on this tab (for example after disconnecting in QuickBooks): the companies are confirmed again.
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "visible" && status) loadStatus(false);
+        });
     }
 
     document.addEventListener("DOMContentLoaded", function () {
