@@ -94,6 +94,13 @@
 
         function scrollDown() { list.scrollTop = list.scrollHeight; }
 
+        /** An answer is read from its start: a long answer is scrolled to its first line, a short one to the bottom. */
+        function scrollToAnswer(bubble) {
+            var offset = bubble.getBoundingClientRect().top - list.getBoundingClientRect().top - 8;
+            if (bubble.offsetHeight > list.clientHeight - 16) list.scrollTop += offset;
+            else scrollDown();
+        }
+
         function addBubble(cls, html) {
             var b = el("div", "nz-msg " + cls);
             b.innerHTML = html;
@@ -148,7 +155,7 @@
             if (result && result.document && result.document.doctype && (result.document.qbo_id || result.document.id)) {
                 addDocumentButtons(b, result.document);
             }
-            scrollDown();
+            scrollToAnswer(b);
         }
 
         function showError(err) {
