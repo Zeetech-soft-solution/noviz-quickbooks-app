@@ -345,7 +345,7 @@
             keySection.appendChild(el("h3", null, "Noviz AI key"));
             keyIntro = el("p", null, "");
             keySection.appendChild(keyIntro);
-            subscribeLink = el("a", "nz-new", "Subscribe: USD 45 per month");
+            subscribeLink = el("a", "nz-new", "Subscribe");
             subscribeLink.href = SUBSCRIBE_URL;
             subscribeLink.target = "_blank";
             subscribeLink.rel = "noopener";
@@ -459,7 +459,7 @@
             subscribeLink.hidden = !status.connected;
             keyIntro.textContent = status.configured
                 ? "Your Noviz AI key is saved for this QuickBooks company. Enter a new key here to replace it."
-                : "You are not subscribed to Noviz AI. Subscribe at noviz.in (USD 45 per month); the key is emailed to you. Enter it here. It is stored encrypted for this QuickBooks company.";
+                : "You are not subscribed to Noviz AI. Subscribe at noviz.in; the key is emailed to you. Enter it here. It is stored encrypted for this QuickBooks company.";
             // a saved key shows as dots; the key itself never comes back to the page
             keyInput.placeholder = status.configured ? "••••••••••••••••••••" : "Noviz AI key";
         }
@@ -564,7 +564,7 @@
                 ));
             } else {
                 addBubble("nz-agent", renderMarkdown(
-                    "QuickBooks is connected. You are not subscribed to Noviz AI. Subscribe at noviz.in (USD 45 per month) to receive your Noviz AI key, then enter it under **Settings**."
+                    "QuickBooks is connected. You are not subscribed to Noviz AI. Subscribe at noviz.in to receive your Noviz AI key, then enter it under **Settings**."
                 ));
                 settingsPanel.hidden = false;
             }
