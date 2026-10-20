@@ -375,6 +375,9 @@
             var support = el("p", "nz-settings-note");
             support.innerHTML = 'Need help? Email <a href="mailto:support@noviz.in">support@noviz.in</a>. If an error shows a QuickBooks reference, include it.';
             panel.appendChild(support);
+            var legal = el("p", "nz-settings-note");
+            legal.innerHTML = '<a href="https://noviz.in/privacy.html" target="_blank" rel="noopener">Privacy policy</a> \u00b7 <a href="https://noviz.in/terms.html" target="_blank" rel="noopener">Terms of service</a><br>Intuit and QuickBooks are registered trademarks of Intuit Inc. Used with permission.';
+            panel.appendChild(legal);
             return panel;
         }
 

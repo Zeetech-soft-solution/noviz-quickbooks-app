@@ -24,6 +24,7 @@ li { margin-bottom: 6px; }
 .notice[hidden] { display: none; }
 footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
 footer a { color: var(--muted); margin-right: 14px; }
+footer .trademark { margin: 10px 0 0; font-size: 12px; }
 @media (max-width: 600px) {
   .wrap { padding: 28px 16px; }
   .card { padding: 22px; }
