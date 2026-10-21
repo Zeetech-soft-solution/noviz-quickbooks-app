@@ -60,3 +60,36 @@ footer .trademark { margin: 10px 0 0; font-size: 12px; }
 .card h1 { font-size: 24px; }
 @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
 .signup-line { margin: 18px 0 0; font-size: 14px; text-align: center; color: var(--muted); }
+
+/* Sign-in page in the noviz.in login layout: brand panel on the left, the form on the right. */
+.login-shell { display: flex; min-height: 100vh; min-height: 100dvh; font-family: "Inter", "Segoe UI", sans-serif; }
+.login-visual {
+  position: relative; flex: 0 0 46%; display: none; flex-direction: column; justify-content: space-between;
+  padding: 44px 48px; overflow: hidden; color: #fff;
+  background: linear-gradient(155deg, #061428 0%, #0A1C38 46%, #063A2E 100%);
+}
+.login-visual::before { content: ""; position: absolute; inset: -30% -10% auto auto; width: 620px; height: 620px; background: radial-gradient(circle, rgba(14,165,233,0.35), transparent 65%); pointer-events: none; }
+.login-visual::after { content: ""; position: absolute; inset: auto -15% -35% auto; width: 560px; height: 560px; background: radial-gradient(circle, rgba(16,185,129,0.30), transparent 65%); pointer-events: none; }
+.login-brand { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; text-decoration: none; }
+.login-brand-text { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 19px; color: #fff; letter-spacing: -0.01em; }
+.login-proposition { position: relative; z-index: 1; font-family: "Plus Jakarta Sans", sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; color: #fff; margin: 0; max-width: 380px; }
+.login-visual-footer { position: relative; z-index: 1; font-size: 12.5px; color: rgba(255,255,255,0.55); font-family: "JetBrains Mono", monospace; letter-spacing: 0.02em; }
+.login-form-side { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: #F8FAFC; }
+.login-topbar { padding: 24px 24px 0; }
+.login-topbar .login-brand-text { color: #0A1C38; }
+.login-form-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; }
+.login-form-inner { width: 100%; max-width: 380px; margin: 0 auto; }
+.login-form-inner h1 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: #0A1C38; margin: 0 0 8px; }
+.login-form-inner .auth-sub { font-size: 14.5px; color: #475569; margin: 0 0 24px; }
+.login-form-inner .signin-form input { background: #fff; }
+.login-form-inner .signin-form .connect { background: #0A1C38; border-radius: 10px; padding: 12px 22px; }
+.login-form-inner .signin-form .connect:hover { background: #142c52; }
+.login-form-inner .intuit-buttons { text-align: center; }
+.login-form-side footer { padding: 0 24px 24px; text-align: center; }
+@media (min-width: 900px) { .login-visual { display: flex; } }
+.google-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 12px;
+  border: 1px solid #CBD5E1; background: #fff; color: #0A1C38; border-radius: 10px; padding: 11px 16px;
+  font-weight: 600; font-size: 14px; text-decoration: none;
+}
+.google-btn:hover { background: #F1F5F9; }
