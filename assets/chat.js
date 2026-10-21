@@ -160,7 +160,10 @@
 
         function showError(err) {
             setBusy(false);
-            var b = addBubble("nz-agent nz-error", escapeHtml((err && err.message) || "Something went wrong. Please try again."));
+            // A noviz.in address in the message (where to get or renew a key) is a link.
+            var text = escapeHtml((err && err.message) || "Something went wrong. Please try again.")
+                .replace(/https:\/\/noviz\.in\/[^\s<]*[^\s<.,]/g, function (url) { return '<a href="' + url + '" target="_blank" rel="noopener">' + url + "</a>"; });
+            var b = addBubble("nz-agent nz-error", text);
             if (err && err.reconnect) {
                 var open = el("button", "nz-export", "Open QuickBooks companies");
                 open.type = "button";
