@@ -60,7 +60,7 @@
             </p>
           </form>
           <div class="divider"><span>or</span></div>
-          <a class="google-btn" id="google-btn" href="https://noviz.in/site-api/auth/google">
+          <a class="google-btn" id="google-btn" href="/site-api/auth/google?next=%2Fqb-api%2F%3Fgoogle%3D1">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 5.9-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1C3.4 21.3 7.4 24 12 24z"/><path fill="#FBBC05" d="M5.4 14.4c-.2-.7-.4-1.5-.4-2.4s.1-1.6.4-2.4V6.5H1.4C.5 8.1 0 9.9 0 12s.5 3.9 1.4 5.5l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.4 0 3.4 2.7 1.4 6.5l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>
             Continue with Google
           </a>
@@ -102,12 +102,16 @@
       var button = document.getElementById("signin-btn");
       // Continue with Google runs on noviz.in, which returns here with its
       // session token in this site's storage; the token signs in to Noviz AI.
-      var storedToken = null;
-      try { storedToken = localStorage.getItem("noviz_account_token"); } catch (e) { /* storage blocked */ }
-      document.getElementById("google-btn").addEventListener("click", function () {
-        try { localStorage.setItem("noviz_next", "/qb-api/?google=1"); } catch (e) { /* storage blocked */ }
-      });
-      if ((params.get("google") || params.get("registered")) && storedToken) {
+      // Google returns here with the session token in the fragment (or, after
+      // registering on noviz.in, in this site's storage).
+      var hashToken = new URLSearchParams(window.location.hash.slice(1)).get("token");
+      if (hashToken) {
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        try { localStorage.setItem("noviz_account_token", hashToken); } catch (e) { /* storage blocked */ }
+      }
+      var storedToken = hashToken;
+      if (!storedToken) { try { storedToken = localStorage.getItem("noviz_account_token"); } catch (e) { /* storage blocked */ } }
+      if ((hashToken || params.get("registered")) && storedToken) {
         signIn({ token: storedToken });
       } else if (params.get("registered")) {
         var ready = document.getElementById("info");
