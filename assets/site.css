@@ -22,6 +22,7 @@ li { margin-bottom: 6px; }
 .secondary { display: inline-block; margin-left: 14px; color: var(--brand); }
 .notice { border-left: 3px solid #e24c4c; background: #fff5f5; color: #a4262c; padding: 10px 14px; border-radius: 6px; margin-bottom: 20px; }
 .notice[hidden] { display: none; }
+.notice a { color: inherit; font-weight: 600; text-decoration: underline; }
 footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
 footer a { color: var(--muted); margin-right: 14px; }
 footer .trademark { margin: 10px 0 0; font-size: 12px; }

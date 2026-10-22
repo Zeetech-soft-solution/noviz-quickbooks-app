@@ -7,7 +7,7 @@
   <meta name="description" content="Noviz AI is an AI agent for QuickBooks Online: it finds, analyses, creates and updates your QuickBooks records from plain-language requests.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/site.css?v=20261022a">
+  <link rel="stylesheet" href="assets/site.css?v=20261022b">
 </head>
 <body>
   <div class="login-shell">
@@ -88,7 +88,16 @@
       function showError(text) { errorBox.textContent = text; errorBox.hidden = false; }
 
       var error = params.get("error");
-      if (error) {
+      if (error === "unverified") {
+        // An unverified Intuit email: the message links to Intuit's Sign in & security page, where the address is verified.
+        showError("Your Intuit email address is not verified yet. Verify it on the ");
+        var verify = document.createElement("a");
+        verify.href = "https://accounts.intuit.com/app/account-manager/security";
+        verify.target = "_blank";
+        verify.rel = "noopener";
+        verify.textContent = "Intuit Sign in & security page";
+        errorBox.append(verify, ", then sign in again.");
+      } else if (error) {
         showError(error === "access_denied"
           ? "Intuit access was not granted. Try again when you are ready."
           : "Intuit could not complete the request (" + error + "). Please try again.");
