@@ -87,6 +87,7 @@ footer .trademark { margin: 10px 0 0; font-size: 12px; }
 .login-form-inner .signin-form .connect { background: #0A1C38; border-radius: 10px; padding: 12px 22px; }
 .login-form-inner .signin-form .connect:hover { background: #142c52; }
 .login-form-inner .intuit-buttons { text-align: center; }
+.intuit-caption { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; }
 .login-form-side footer { padding: 0 24px 24px; text-align: center; }
 @media (min-width: 900px) { .login-visual { display: flex; } }
 .google-btn {
