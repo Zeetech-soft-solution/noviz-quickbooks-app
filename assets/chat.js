@@ -466,7 +466,9 @@
             }
             keySection.hidden = !status.connected;
             subscribeLink.hidden = !status.connected;
-            keyIntro.textContent = status.configured
+            keyIntro.textContent = status.trial_ends_at
+                ? "Your free trial runs until " + formatDateTime(status.trial_ends_at) + ". After subscribing at noviz.in, enter the key from your email here."
+                : status.configured
                 ? "Your Noviz AI key is saved for this QuickBooks company. Enter a new key here to replace it."
                 : "You are not subscribed to Noviz AI. Subscribe at noviz.in; the key is emailed to you. Enter it here. It is stored encrypted for this QuickBooks company.";
             // a saved key shows as dots; the key itself never comes back to the page
@@ -480,6 +482,10 @@
 
         function formatDate(iso) {
             try { return new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }); } catch (e) { return iso; }
+        }
+        // The free trial lasts a day, so its end shows the time as well.
+        function formatDateTime(iso) {
+            try { return new Date(iso).toLocaleString(undefined, { month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return iso; }
         }
 
         var root = el("div", "nz-root");
@@ -567,9 +573,10 @@
                 return;
             }
             if (status.configured) {
+                var trial = status.trial_ends_at ? " Your free trial runs until **" + formatDateTime(status.trial_ends_at) + "**." : "";
                 addBubble("nz-agent", renderMarkdown(
                     "Hello " + status.user_name + ". I can find, analyse, create and update records in QuickBooks " +
-                    "for " + (status.company_name || "your company") + ". What would you like to do?"
+                    "for " + (status.company_name || "your company") + "." + trial + " What would you like to do?"
                 ));
             } else {
                 addBubble("nz-agent", renderMarkdown(
@@ -582,8 +589,9 @@
         function loadStatus(greet) {
             call("status").then(function (s) {
                 status = s;
+                var trial = s.trial_ends_at ? " · Free trial until " + formatDateTime(s.trial_ends_at) : "";
                 subtitle.textContent = (s.company_name ? s.company_name + " · " : "") + "QuickBooks Online" +
-                    (s.environment === "sandbox" ? " (sandbox)" : "");
+                    (s.environment === "sandbox" ? " (sandbox)" : "") + trial;
                 var companies = s.companies || [];
                 companySelect.innerHTML = "";
                 companies.forEach(function (c) {
