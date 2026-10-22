@@ -558,6 +558,8 @@
         container.appendChild(root);
 
         var justDisconnected = /[?&]disconnected=1/.test(window.location.search);
+        // An unverified Intuit email (Add company with an unverified Intuit account): the same message as the sign-in page.
+        var unverifiedEmail = /[?&]error=unverified/.test(window.location.search);
 
         function welcome() {
             if (!status) return;
@@ -603,6 +605,12 @@
                 companySelect.hidden = companies.length < 2;
                 renderCompanies();
                 if (greet) { list.innerHTML = ""; lastTurnId = null; welcome(); }
+                if (unverifiedEmail) {
+                    unverifiedEmail = false;
+                    history.replaceState(null, "", window.location.pathname);
+                    addBubble("nz-agent nz-error", "Your Intuit email address is not verified yet. Verify it on the " +
+                        '<a href="https://accounts.intuit.com/app/account-manager/security" target="_blank" rel="noopener">Intuit Sign in &amp; security page</a>, then sign in again.');
+                }
                 justDisconnected = false;
             }, function (err) {
                 if (err.reconnect) { window.location.href = "./"; return; }
