@@ -666,6 +666,14 @@
         // An unverified Intuit email (Add company with an unverified Intuit account): the same message as the sign-in page.
         var unverifiedEmail = /[?&]error=unverified/.test(window.location.search);
 
+        // The app's QuickBooks App Store categories (server setting QB_APP_CATEGORIES): " in these areas: a, b and c".
+        function areasText(categories) {
+            var list = (categories || []).map(function (c) { return String(c).toLowerCase(); });
+            if (!list.length) return "";
+            var joined = list.length === 1 ? list[0] : list.slice(0, -1).join(", ") + (list.length > 2 ? "," : "") + " and " + list[list.length - 1];
+            return " in these areas: " + joined;
+        }
+
         function welcome() {
             if (!status) return;
             if (!status.connected) {
@@ -683,7 +691,7 @@
                 var trial = status.trial_ends_at ? " Your free trial runs until **" + formatDateTime(status.trial_ends_at) + "**." : "";
                 addBubble("nz-agent", renderMarkdown(
                     "Hello " + status.user_name + ". Noviz AI works with your QuickBooks data for " + (status.company_name || "your company") +
-                    " in four areas: business insights, invoicing and payments, orders and sales, and customer management." + trial + " What would you like to do?"
+                    areasText(status.categories) + "." + trial + " What would you like to do?"
                 ));
             } else {
                 addBubble("nz-agent", renderMarkdown(
