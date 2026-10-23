@@ -682,8 +682,8 @@
             if (status.configured) {
                 var trial = status.trial_ends_at ? " Your free trial runs until **" + formatDateTime(status.trial_ends_at) + "**." : "";
                 addBubble("nz-agent", renderMarkdown(
-                    "Hello " + status.user_name + ". I can find, analyse, create and update records in QuickBooks " +
-                    "for " + (status.company_name || "your company") + "." + trial + " What would you like to do?"
+                    "Hello " + status.user_name + ". Noviz AI works with your QuickBooks data for " + (status.company_name || "your company") +
+                    " in four areas: business insights, invoicing and payments, orders and sales, and customer management." + trial + " What would you like to do?"
                 ));
             } else {
                 addBubble("nz-agent", renderMarkdown(
