@@ -86,7 +86,7 @@
     }
 
     function createChat(container) {
-        var list, input, sendBtn, newBtn, settingsBtn, settingsPanel, subtitle;
+        var list, input, sendBtn, attachBtn, fileInput, cameraBtn, cameraInput, newBtn, settingsBtn, settingsPanel, subtitle;
         var busy = false;
         var stopThinking = null;
         var lastTurnId = null;
@@ -130,6 +130,8 @@
         function setBusy(on) {
             busy = !!on;
             sendBtn.disabled = busy;
+            attachBtn.disabled = busy;
+            cameraBtn.disabled = busy;
             newBtn.disabled = busy;
             input.disabled = busy;
             if (busy && !stopThinking) {
@@ -230,6 +232,75 @@
             input.value = "";
             setBusy(true);
             call("send", { prompt: text, previous_turn_id: lastTurnId, can_continue: true }).then(untilFinal).then(showResult, showError);
+        }
+
+        // Attach (📎): a photo or PDF of a document is read and answered like a question.
+        // The text typed in the box, if any, goes with it as a note.
+        var SCAN_IMAGE_MAX = 2 * 1024 * 1024, SCAN_PDF_MAX = 5 * 1024 * 1024;
+
+        // A large photo (a phone camera's) is resized to a JPEG under 2 MB before it is sent.
+        function fitImage(file) {
+            return new Promise(function (resolve) {
+                var url = URL.createObjectURL(file);
+                var img = new Image();
+                img.onload = function () {
+                    var scale = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+                    var canvas = document.createElement("canvas");
+                    canvas.width = Math.round(img.naturalWidth * scale);
+                    canvas.height = Math.round(img.naturalHeight * scale);
+                    canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+                    URL.revokeObjectURL(url);
+                    var qualities = [0.85, 0.7, 0.55, 0.4];
+                    (function attempt(i) {
+                        canvas.toBlob(function (blob) {
+                            if (blob && (blob.size <= SCAN_IMAGE_MAX || i === qualities.length - 1)) {
+                                resolve(new File([blob], (file.name || "photo").replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" }));
+                            } else attempt(i + 1);
+                        }, "image/jpeg", qualities[i]);
+                    })(0);
+                };
+                img.onerror = function () { URL.revokeObjectURL(url); resolve(file); };
+                img.src = url;
+            });
+        }
+
+        function sendFile(file) {
+            if (!file || busy) return;
+            var isImage = /^image\//.test(file.type);
+            var supported = ["image/jpeg", "image/png", "image/webp"].indexOf(file.type) !== -1;
+            if (isImage && (!supported || file.size > SCAN_IMAGE_MAX)) {
+                return fitImage(file).then(function (fitted) { sendChecked(fitted); });
+            }
+            sendChecked(file);
+        }
+
+        function sendChecked(file) {
+            if (busy) return;
+            var isPdf = file.type === "application/pdf";
+            if (["image/jpeg", "image/png", "image/webp", "application/pdf"].indexOf(file.type) === -1) {
+                return showError(new Error("Please attach a photo (JPEG, PNG or WebP) or a PDF."));
+            }
+            if (file.size > (isPdf ? SCAN_PDF_MAX : SCAN_IMAGE_MAX)) {
+                return showError(new Error(isPdf ? "The PDF is too large (5 MB at most)." : "The image is too large (2 MB at most)."));
+            }
+            var note = (input.value || "").trim();
+            var label = "[" + (isPdf ? "Attached PDF" : "Attached image") + ": " + file.name + "]";
+            addBubble("nz-user", escapeHtml(note ? label + " " + note : label));
+            input.value = "";
+            setBusy(true);
+            var headers = { "Content-Type": file.type, "X-Can-Continue": "1" };
+            if (note) headers["X-Scan-Note"] = encodeURIComponent(note);
+            if (lastTurnId) headers["X-Previous-Turn-Id"] = lastTurnId;
+            fetch(API + "scan", { method: "POST", headers: headers, body: file, credentials: "same-origin" })
+                .then(function (response) {
+                    return response.json().catch(function () { return {}; }).then(function (data) {
+                        if (response.ok) return data;
+                        var err = new Error(data.error || "The document could not be read. Please try again.");
+                        err.reconnect = !!data.reconnect;
+                        throw err;
+                    });
+                })
+                .then(untilFinal).then(showResult, showError);
         }
 
         // A "Show more" button carries the exact next call ({tool, args}), so it
@@ -546,6 +617,40 @@
         sendBtn = el("button", "nz-send", "Send");
         sendBtn.type = "button";
         sendBtn.onclick = function () { send(input.value); };
+        fileInput = el("input", "nz-file-input");
+        fileInput.type = "file";
+        fileInput.accept = "image/jpeg,image/png,image/webp,application/pdf";
+        fileInput.hidden = true;
+        fileInput.onchange = function () {
+            var file = fileInput.files && fileInput.files[0];
+            fileInput.value = "";
+            sendFile(file);
+        };
+        attachBtn = el("button", "nz-attach", "📎");
+        attachBtn.type = "button";
+        attachBtn.title = "Attach a photo or PDF of a document";
+        attachBtn.setAttribute("aria-label", "Attach a photo or PDF of a document");
+        attachBtn.onclick = function () { if (!busy) fileInput.click(); };
+        // Camera (📷): on a phone or tablet the camera opens to photograph the document.
+        cameraInput = el("input", "nz-file-input");
+        cameraInput.type = "file";
+        cameraInput.accept = "image/*";
+        cameraInput.setAttribute("capture", "environment");
+        cameraInput.hidden = true;
+        cameraInput.onchange = function () {
+            var file = cameraInput.files && cameraInput.files[0];
+            cameraInput.value = "";
+            sendFile(file);
+        };
+        cameraBtn = el("button", "nz-attach", "📷");
+        cameraBtn.type = "button";
+        cameraBtn.title = "Take a photo of a document";
+        cameraBtn.setAttribute("aria-label", "Take a photo of a document");
+        cameraBtn.onclick = function () { if (!busy) cameraInput.click(); };
+        composer.appendChild(attachBtn);
+        composer.appendChild(cameraBtn);
+        composer.appendChild(fileInput);
+        composer.appendChild(cameraInput);
         composer.appendChild(input);
         composer.appendChild(sendBtn);
 
