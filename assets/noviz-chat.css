@@ -174,21 +174,44 @@
 /* Links an add-in cannot open (another ERP's download address) are not shown. */
 .nz-msg a[download] { display: none; }
 
-/* ---------- Composer ---------- */
-.nz-composer { display: flex; gap: 10px; padding-top: 12px; border-top: 1px solid var(--nz-line); }
-.nz-input {
-  flex: 1; resize: none; min-height: 46px; border: 1px solid var(--nz-line-strong); border-radius: 10px;
-  padding: 11px 14px; font: inherit; color: var(--nz-ink); background: var(--nz-surface);
+/* ---------- Composer: one rounded bar, ＋ menu, round send (ChatGPT style) ---------- */
+.nz-composer {
+  position: relative; display: flex; align-items: flex-end; gap: 6px; margin-top: 12px;
+  padding: 6px 6px 6px 8px; border: 1px solid var(--nz-line-strong); border-radius: 24px;
+  background: var(--nz-surface); box-shadow: var(--nz-shadow);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.nz-input::placeholder { color: var(--nz-muted); }
-.nz-input:focus { outline: none; border-color: var(--nz-brand); box-shadow: 0 0 0 3px rgba(30, 122, 92, 0.12); }
-.nz-send {
-  border: none; background: var(--nz-brand); color: #fff; border-radius: 10px; padding: 0 22px;
-  font: inherit; font-weight: 600; cursor: pointer; transition: background 0.15s ease;
+.nz-composer:focus-within { border-color: var(--nz-brand); box-shadow: 0 0 0 3px rgba(30, 122, 92, 0.12); }
+.nz-input {
+  flex: 1; min-width: 0; resize: none; min-height: 36px; max-height: 160px; border: none; background: transparent;
+  padding: 8px 4px; font: inherit; line-height: 1.4; color: var(--nz-ink);
 }
+.nz-input::placeholder { color: var(--nz-muted); }
+.nz-input:focus { outline: none; }
+.nz-plus, .nz-send {
+  flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 50%; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  font: inherit; transition: background 0.15s ease;
+}
+.nz-plus { background: transparent; color: var(--nz-ink); font-size: 24px; line-height: 1; }
+.nz-plus:hover, .nz-plus[aria-expanded="true"] { background: var(--nz-brand-soft); }
+.nz-send { background: var(--nz-brand); color: #fff; font-size: 18px; font-weight: 700; }
 .nz-send:hover { background: var(--nz-brand-hover); }
-.nz-send:disabled { opacity: 0.5; cursor: default; }
+.nz-plus:disabled, .nz-send:disabled { opacity: 0.5; cursor: default; }
+/* The ＋ menu opens above the bar. */
+.nz-menu {
+  position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 20; min-width: 220px; padding: 6px;
+  background: var(--nz-surface); border: 1px solid var(--nz-line); border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.12);
+}
+.nz-menu[hidden] { display: none; }
+.nz-menu-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 12px;
+  border: none; border-radius: 10px; background: none; font: inherit; color: var(--nz-ink);
+  text-align: left; cursor: pointer;
+}
+.nz-menu-item:hover, .nz-menu-item:focus-visible { background: var(--nz-brand-soft); outline: none; }
+.nz-menu-icon { width: 22px; text-align: center; }
 
 /* ---------- Small screens ---------- */
 @media (max-width: 640px) {
@@ -198,6 +221,9 @@
   .nz-root .erp-agent-card-row { flex-direction: column; gap: 2px; }
   .nz-root .erp-agent-card-label { flex-basis: auto; }
   .nz-root .erp-agent-chart-label { flex-basis: 96px; }
+  /* Thumb-size targets on phones. */
+  .nz-plus, .nz-send { width: 44px; height: 44px; }
+  .nz-menu { right: 0; min-width: 0; }
 }
 
 /* ---------- Export PDF prints only the chosen answer ---------- */

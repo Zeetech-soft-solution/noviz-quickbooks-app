@@ -86,7 +86,7 @@
     }
 
     function createChat(container) {
-        var list, input, sendBtn, attachBtn, fileInput, cameraBtn, cameraInput, newBtn, settingsBtn, settingsPanel, subtitle;
+        var list, input, sendBtn, attachBtn, fileInput, cameraBtn, cameraInput, plusBtn, menu, newBtn, settingsBtn, settingsPanel, subtitle;
         var busy = false;
         var stopThinking = null;
         var lastTurnId = null;
@@ -130,8 +130,8 @@
         function setBusy(on) {
             busy = !!on;
             sendBtn.disabled = busy;
-            attachBtn.disabled = busy;
-            cameraBtn.disabled = busy;
+            plusBtn.disabled = busy;
+            if (busy) closeMenu();
             newBtn.disabled = busy;
             input.disabled = busy;
             if (busy && !stopThinking) {
@@ -230,6 +230,7 @@
             if (!text || busy) return;
             if (showAsUser !== false) addBubble("nz-user", escapeHtml(text));
             input.value = "";
+            input.style.height = "";
             setBusy(true);
             call("send", { prompt: text, previous_turn_id: lastTurnId, can_continue: true }).then(untilFinal).then(showResult, showError);
         }
@@ -287,6 +288,7 @@
             var label = "[" + (isPdf ? "Attached PDF" : "Attached image") + ": " + file.name + "]";
             addBubble("nz-user", escapeHtml(note ? label + " " + note : label));
             input.value = "";
+            input.style.height = "";
             setBusy(true);
             var headers = { "Content-Type": file.type, "X-Can-Continue": "1" };
             if (note) headers["X-Scan-Note"] = encodeURIComponent(note);
@@ -609,13 +611,18 @@
 
         composer = el("div", "nz-composer");
         input = el("textarea", "nz-input");
-        input.rows = 2;
+        input.rows = 1;
+        // One line to start; grows with the text up to the CSS max-height.
+        function fitInput() { input.style.height = "auto"; input.style.height = input.scrollHeight + "px"; }
+        input.addEventListener("input", fitInput);
         input.placeholder = "Ask about your QuickBooks data…";
         input.addEventListener("keydown", function (e) {
             if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(input.value); }
         });
-        sendBtn = el("button", "nz-send", "Send");
+        sendBtn = el("button", "nz-send", "↑");
         sendBtn.type = "button";
+        sendBtn.title = "Send";
+        sendBtn.setAttribute("aria-label", "Send");
         sendBtn.onclick = function () { send(input.value); };
         fileInput = el("input", "nz-file-input");
         fileInput.type = "file";
@@ -626,11 +633,22 @@
             fileInput.value = "";
             sendFile(file);
         };
-        attachBtn = el("button", "nz-attach", "📎");
-        attachBtn.type = "button";
-        attachBtn.title = "Attach a photo or PDF of a document";
-        attachBtn.setAttribute("aria-label", "Attach a photo or PDF of a document");
-        attachBtn.onclick = function () { if (!busy) fileInput.click(); };
+        // The ＋ menu (ChatGPT style): Attach and Scan, then the items the relay
+        // says this company's ERP supports (Approvals, Mail, ...). One button
+        // keeps the text box wide on a phone.
+        menu = el("div", "nz-menu");
+        menu.hidden = true;
+        menu.setAttribute("role", "menu");
+        function menuItem(icon, label, onChoose) {
+            var item = el("button", "nz-menu-item");
+            item.type = "button";
+            item.setAttribute("role", "menuitem");
+            item.appendChild(el("span", "nz-menu-icon", icon));
+            item.appendChild(el("span", "", label));
+            item.onclick = function () { closeMenu(); if (!busy) onChoose(); };
+            return item;
+        }
+        attachBtn = menuItem("📎", "Attach a document", function () { fileInput.click(); });
         // Camera (📷): on a phone or tablet the camera opens to photograph the document.
         cameraInput = el("input", "nz-file-input");
         cameraInput.type = "file";
@@ -642,13 +660,28 @@
             cameraInput.value = "";
             sendFile(file);
         };
-        cameraBtn = el("button", "nz-attach", "📷");
-        cameraBtn.type = "button";
-        cameraBtn.title = "Take a photo of a document";
-        cameraBtn.setAttribute("aria-label", "Take a photo of a document");
-        cameraBtn.onclick = function () { if (!busy) cameraInput.click(); };
-        composer.appendChild(attachBtn);
-        composer.appendChild(cameraBtn);
+        cameraBtn = menuItem("📷", "Scan with camera", function () { cameraInput.click(); });
+        menu.appendChild(attachBtn);
+        menu.appendChild(cameraBtn);
+        var MENU_ICONS = { approvals: "⏳", mail: "✉️", notifications: "🔔" };
+        call("chat_menu").then(function (data) {
+            (data.items || []).forEach(function (it) {
+                menu.appendChild(menuItem(MENU_ICONS[it.id] || "•", it.label, function () { send(it.prompt); }));
+            });
+        }, function () {});
+        plusBtn = el("button", "nz-plus", "+");
+        plusBtn.type = "button";
+        plusBtn.title = "More";
+        plusBtn.setAttribute("aria-label", "More");
+        plusBtn.setAttribute("aria-haspopup", "menu");
+        plusBtn.setAttribute("aria-expanded", "false");
+        plusBtn.onclick = function () { if (menu.hidden) openMenu(); else closeMenu(); };
+        function openMenu() { if (busy) return; menu.hidden = false; plusBtn.setAttribute("aria-expanded", "true"); }
+        function closeMenu() { menu.hidden = true; plusBtn.setAttribute("aria-expanded", "false"); }
+        document.addEventListener("click", function (e) { if (!menu.hidden && !composer.contains(e.target)) closeMenu(); });
+        document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+        composer.appendChild(menu);
+        composer.appendChild(plusBtn);
         composer.appendChild(fileInput);
         composer.appendChild(cameraInput);
         composer.appendChild(input);
