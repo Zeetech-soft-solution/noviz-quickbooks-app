@@ -666,7 +666,12 @@
         var MENU_ICONS = { approvals: "⏳", mail: "✉️", notifications: "🔔" };
         call("chat_menu").then(function (data) {
             (data.items || []).forEach(function (it) {
-                menu.appendChild(menuItem(MENU_ICONS[it.id] || "•", it.label, function () { send(it.prompt); }));
+                // An item this ERP cannot answer shows its empty answer ("No emails.").
+                menu.appendChild(menuItem(MENU_ICONS[it.id] || "•", it.label, function () {
+                    if (it.prompt) return send(it.prompt);
+                    addBubble("nz-user", escapeHtml(it.label));
+                    addBubble("nz-agent", renderMarkdown(it.empty || ""));
+                }));
             });
         }, function () {});
         plusBtn = el("button", "nz-plus", "+");
