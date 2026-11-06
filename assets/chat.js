@@ -418,6 +418,95 @@
             companiesBtn.classList.toggle("nz-active", !!on);
         }
 
+        // ---------- settings: policy documents (Word / PDF per module or Common) ----------
+        var POLICY_MODULES = [["common", "Common"], ["selling", "Sales"], ["buying", "Expenses and purchases"], ["accounting", "Accounting"], ["hr", "Payroll and employees"], ["stock", "Inventory"], ["projects", "Projects"], ["crm", "Customers"]];
+        var policyList;
+
+        function policyModuleLabel(key) {
+            for (var i = 0; i < POLICY_MODULES.length; i++) if (POLICY_MODULES[i][0] === key) return POLICY_MODULES[i][1];
+            return key;
+        }
+
+        function buildPolicyDocuments() {
+            var section = el("div", "nz-key-section nz-policy-documents");
+            section.appendChild(el("h3", null, "Policy documents"));
+            section.appendChild(el("p", null, "Word or PDF documents per module, or Common, several per module. Noviz AI searches them when a task needs your company's policy or procedure. A file with the same name in the same module replaces the earlier version."));
+            var row = el("div", "nz-settings-row");
+            var moduleSelect = el("select");
+            POLICY_MODULES.forEach(function (m) {
+                var option = el("option", null, m[1]);
+                option.value = m[0];
+                moduleSelect.appendChild(option);
+            });
+            var fileInput = el("input");
+            fileInput.type = "file";
+            fileInput.accept = ".docx,.pdf";
+            var upload = el("button", "nz-new", "Upload document");
+            upload.type = "button";
+            upload.onclick = function () {
+                var file = fileInput.files && fileInput.files[0];
+                if (!file) return showError(new Error("Please choose a Word (.docx) or PDF document."));
+                upload.disabled = true;
+                fetch(API + "policy_documents", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/octet-stream", "X-File-Name": encodeURIComponent(file.name), "X-Module": moduleSelect.value },
+                    body: file,
+                    credentials: "same-origin",
+                }).then(function (response) {
+                    return response.json().catch(function () { return {}; }).then(function (data) {
+                        if (!response.ok) throw new Error(data.error || "The document could not be uploaded.");
+                        return data;
+                    });
+                }).then(function () {
+                    fileInput.value = "";
+                    upload.disabled = false;
+                    loadPolicyDocuments();
+                }, function (err) { upload.disabled = false; showError(err); });
+            };
+            row.appendChild(moduleSelect);
+            row.appendChild(fileInput);
+            row.appendChild(upload);
+            section.appendChild(row);
+            policyList = el("div", "nz-policy-list");
+            section.appendChild(policyList);
+            return section;
+        }
+
+        function loadPolicyDocuments() {
+            if (!policyList) return;
+            policyList.textContent = "Loading documents...";
+            call("policy_documents").then(function (data) {
+                policyList.textContent = "";
+                var docs = (data.documents || []).sort(function (a, b) {
+                    return (policyModuleLabel(a.module) + a.filename).localeCompare(policyModuleLabel(b.module) + b.filename);
+                });
+                if (!docs.length) { policyList.appendChild(el("p", "nz-settings-note", "No policy documents yet.")); return; }
+                var table = el("table", "nz-policy-table");
+                var head = el("tr");
+                ["Module", "Document", "Passages", "Updated", ""].forEach(function (h) { head.appendChild(el("th", null, h)); });
+                table.appendChild(head);
+                docs.forEach(function (d) {
+                    var tr = el("tr");
+                    tr.appendChild(el("td", null, policyModuleLabel(d.module)));
+                    tr.appendChild(el("td", null, d.filename));
+                    tr.appendChild(el("td", null, String(d.passages || 0)));
+                    tr.appendChild(el("td", null, String(d.updated_at || "").replace("T", " ").slice(0, 16)));
+                    var cell = el("td");
+                    var remove = el("button", "nz-howto-link", "Remove");
+                    remove.type = "button";
+                    remove.onclick = function () {
+                        if (!window.confirm("Remove " + d.filename + "? Noviz AI will no longer use it.")) return;
+                        fetch(API + "policy_documents/" + encodeURIComponent(d.id), { method: "DELETE", credentials: "same-origin" })
+                            .then(function () { loadPolicyDocuments(); }, showError);
+                    };
+                    cell.appendChild(remove);
+                    tr.appendChild(cell);
+                    table.appendChild(tr);
+                });
+                policyList.appendChild(table);
+            }, function () { policyList.textContent = "Policy documents are available once a Noviz AI key is set."; });
+        }
+
         function buildSettings() {
             var panel = el("div", "nz-settings");
             panel.hidden = true;
@@ -454,6 +543,8 @@
             row.appendChild(keyInput);
             row.appendChild(save);
             keySection.appendChild(row);
+
+            panel.appendChild(buildPolicyDocuments());
 
             var support = el("p", "nz-settings-note");
             support.innerHTML = 'Need help? Email <a href="mailto:support@noviz.in">support@noviz.in</a>. If an error shows a QuickBooks reference, include it.';
@@ -589,7 +680,7 @@
         companiesBtn.onclick = function () { showCompanies(companiesView.hidden); };
         settingsBtn = el("button", "nz-new", "Settings");
         settingsBtn.type = "button";
-        settingsBtn.onclick = function () { settingsPanel.hidden = !settingsPanel.hidden; if (!settingsPanel.hidden) showCompanies(false); };
+        settingsBtn.onclick = function () { settingsPanel.hidden = !settingsPanel.hidden; if (!settingsPanel.hidden) { showCompanies(false); loadPolicyDocuments(); } };
         var helpLink = el("a", "nz-new", "Help & support");
         helpLink.href = "mailto:support@noviz.in?subject=" + encodeURIComponent("Noviz AI: support");
         var signOutBtn = el("button", "nz-new", "Sign out");

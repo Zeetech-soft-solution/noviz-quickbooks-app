@@ -81,3 +81,9 @@ html, body { height: 100%; margin: 0; background: #ffffff; }
 }
 .nz-attach:hover { border-color: var(--nz-brand); background: var(--nz-brand-soft); }
 .nz-attach:disabled { opacity: 0.5; cursor: default; }
+
+/* Settings: policy documents */
+.nz-policy-documents select { margin-right: 8px; }
+.nz-policy-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.nz-policy-table th, .nz-policy-table td { border-bottom: 1px solid #e2e8f0; padding: 6px 8px; text-align: left; }
+.nz-policy-table th { color: #64748b; font-weight: 600; }
