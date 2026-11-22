@@ -507,6 +507,71 @@
             }, function () { policyList.textContent = "Policy documents are available once a Noviz AI key is set."; });
         }
 
+        // ---------- settings: Noviz AI users (who may use Noviz AI) ----------
+        var usersBox;
+
+        function buildChatUsers() {
+            var section = el("div", "nz-key-section nz-chat-users");
+            section.appendChild(el("h3", null, "Noviz AI users"));
+            section.appendChild(el("p", null, "The users (by their Intuit email) who may use Noviz AI for this company, up to the users in your subscription. Until a list is saved, every user may ask. Only the company's admin, who connected it to Noviz AI, can change the list."));
+            usersBox = el("div", "nz-policy-list");
+            section.appendChild(usersBox);
+            return section;
+        }
+
+        function loadChatUsers() {
+            if (!usersBox) return;
+            usersBox.textContent = "Loading users...";
+            call("chat_users").then(function (data) { drawChatUsers(data, (data.users || []).slice()); },
+                function () { usersBox.textContent = "Noviz AI users are available once a Noviz AI key is set."; });
+        }
+
+        function drawChatUsers(data, users) {
+            usersBox.textContent = "";
+            var count = users.length + (data.seats != null ? " of " + data.seats + " users in your subscription" : (users.length === 1 ? " user" : " users"));
+            usersBox.appendChild(el("p", "nz-settings-note", count + (data.listed ? "" : " · no list saved yet: every user may ask")));
+            var table = el("table", "nz-policy-table");
+            users.forEach(function (u) {
+                var tr = el("tr");
+                tr.appendChild(el("td", null, u));
+                var cell = el("td");
+                if (data.can_edit) {
+                    var remove = el("button", "nz-howto-link", "Remove");
+                    remove.type = "button";
+                    remove.onclick = function () { drawChatUsers(data, users.filter(function (x) { return x !== u; })); };
+                    cell.appendChild(remove);
+                }
+                tr.appendChild(cell);
+                table.appendChild(tr);
+            });
+            if (users.length) usersBox.appendChild(table);
+            if (!data.can_edit) return;
+            var row = el("div", "nz-settings-row");
+            var input = el("input");
+            input.type = "email";
+            input.placeholder = "User's Intuit email";
+            var add = el("button", "nz-howto-link", "Add");
+            add.type = "button";
+            add.disabled = data.seats != null && users.length >= data.seats;
+            add.onclick = function () {
+                var id = input.value.trim().toLowerCase();
+                if (!id) return;
+                if (users.indexOf(id) >= 0) return showError(new Error(id + " is already on the list."));
+                drawChatUsers(data, users.concat([id]));
+            };
+            var save = el("button", "nz-new", "Save users");
+            save.type = "button";
+            save.onclick = function () {
+                save.disabled = true;
+                call("chat_users", { users: users }).then(function () { loadChatUsers(); },
+                    function (err) { save.disabled = false; showError(err); });
+            };
+            row.appendChild(input);
+            row.appendChild(add);
+            row.appendChild(save);
+            usersBox.appendChild(row);
+        }
+
         function buildSettings() {
             var panel = el("div", "nz-settings");
             panel.hidden = true;
@@ -545,6 +610,7 @@
             keySection.appendChild(row);
 
             panel.appendChild(buildPolicyDocuments());
+            panel.appendChild(buildChatUsers());
 
             var support = el("p", "nz-settings-note");
             support.innerHTML = 'Need help? Email <a href="mailto:support@noviz.in">support@noviz.in</a>. If an error shows a QuickBooks reference, include it.';
@@ -680,7 +746,7 @@
         companiesBtn.onclick = function () { showCompanies(companiesView.hidden); };
         settingsBtn = el("button", "nz-new", "Settings");
         settingsBtn.type = "button";
-        settingsBtn.onclick = function () { settingsPanel.hidden = !settingsPanel.hidden; if (!settingsPanel.hidden) { showCompanies(false); loadPolicyDocuments(); } };
+        settingsBtn.onclick = function () { settingsPanel.hidden = !settingsPanel.hidden; if (!settingsPanel.hidden) { showCompanies(false); loadPolicyDocuments(); loadChatUsers(); } };
         var helpLink = el("a", "nz-new", "Help & support");
         helpLink.href = "mailto:support@noviz.in?subject=" + encodeURIComponent("Noviz AI: support");
         var signOutBtn = el("button", "nz-new", "Sign out");
