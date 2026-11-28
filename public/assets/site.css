@@ -1,0 +1,99 @@
+/* Landing and disconnect pages of Noviz AI for QuickBooks. */
+:root {
+  --ink: #1f272e; --muted: #59636e; --line: #d1d8dd; --brand: #1e7a5c; --accent: #4FBB9C;
+  --qb: #2CA01C; --qb-dark: #108000; --bg: #f6f8f7; --card: #fff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif; font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 48px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 18px; margin-bottom: 32px; }
+.brand svg { width: 28px; height: 28px; color: var(--accent); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 32px; }
+h1 { font-size: 28px; line-height: 1.25; margin: 0 0 12px; }
+p { color: var(--muted); margin: 0 0 16px; }
+ul { color: var(--muted); padding-left: 20px; margin: 0 0 24px; }
+li { margin-bottom: 6px; }
+.connect {
+  display: inline-flex; align-items: center; gap: 10px; background: var(--qb); color: #fff; text-decoration: none;
+  font-weight: 600; padding: 12px 22px; border-radius: 6px;
+}
+.connect:hover { background: var(--qb-dark); }
+.secondary { display: inline-block; margin-left: 14px; color: var(--brand); }
+.notice { border-left: 3px solid #e24c4c; background: #fff5f5; color: #a4262c; padding: 10px 14px; border-radius: 6px; margin-bottom: 20px; }
+.notice[hidden] { display: none; }
+.notice a { color: inherit; font-weight: 600; text-decoration: underline; }
+footer { margin-top: 28px; font-size: 13px; color: var(--muted); }
+footer a { color: var(--muted); margin-right: 14px; }
+footer .trademark { margin: 10px 0 0; font-size: 12px; }
+@media (max-width: 600px) {
+  .wrap { padding: 28px 16px; }
+  .card { padding: 22px; }
+  h1 { font-size: 23px; }
+  .secondary { display: block; margin: 14px 0 0; }
+}
+
+/* Intuit's approved button images (Connect to QuickBooks, Sign in with Intuit), with their hover images. */
+.intuit-buttons { margin: 8px 0 18px; }
+.intuit-btn { display: inline-block; height: 48px; background-repeat: no-repeat; background-size: contain; }
+.intuit-btn.c2qb { width: 274px; background-image: url("c2qb_btn.svg"); }
+.intuit-btn.c2qb:hover, .intuit-btn.c2qb:focus { background-image: url("c2qb_btn_hover.svg"); }
+.intuit-btn.siwi { width: 201px; background-image: url("siwi_btn.svg"); }
+.intuit-btn.siwi:hover, .intuit-btn.siwi:focus { background-image: url("siwi_btn_hover.svg"); }
+.start { color: var(--ink); font-weight: 500; }
+.signin-note { margin: 4px 0 6px; font-size: 14px; }
+
+/* Sign-in page: Noviz account form, then Sign in with Intuit. */
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.about h2 { font-size: 20px; margin: 8px 0 10px; }
+.signin-form { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.signin-form label { font-size: 13px; font-weight: 600; color: var(--ink); }
+.signin-form input { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font: inherit; margin-bottom: 8px; }
+.signin-form input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(30, 122, 92, 0.12); }
+.signin-form .connect { justify-content: center; border: 0; cursor: pointer; font: inherit; font-weight: 600; background: var(--brand); }
+.signin-form .connect:hover { background: #17644b; }
+.signin-form .connect:disabled { opacity: 0.6; cursor: default; }
+.form-links { display: flex; justify-content: space-between; font-size: 13px; margin: 6px 0 0; }
+.form-links a { color: var(--brand); }
+.divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; margin: 18px 0 12px; }
+.divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.notice.ok { border-left-color: var(--brand); background: #f0faf6; color: #17644b; }
+.card h1 { font-size: 24px; }
+@media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+.signup-line { margin: 18px 0 0; font-size: 14px; text-align: center; color: var(--muted); }
+
+/* Sign-in page in the noviz.in login layout: brand panel on the left, the form on the right. */
+.login-shell { display: flex; min-height: 100vh; min-height: 100dvh; font-family: "Inter", "Segoe UI", sans-serif; }
+.login-visual {
+  position: relative; flex: 0 0 46%; display: none; flex-direction: column; justify-content: space-between;
+  padding: 44px 48px; overflow: hidden; color: #fff;
+  background: linear-gradient(155deg, #061428 0%, #0A1C38 46%, #063A2E 100%);
+}
+.login-visual::before { content: ""; position: absolute; inset: -30% -10% auto auto; width: 620px; height: 620px; background: radial-gradient(circle, rgba(14,165,233,0.35), transparent 65%); pointer-events: none; }
+.login-visual::after { content: ""; position: absolute; inset: auto -15% -35% auto; width: 560px; height: 560px; background: radial-gradient(circle, rgba(16,185,129,0.30), transparent 65%); pointer-events: none; }
+.login-brand { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1; text-decoration: none; }
+.login-brand-text { font-family: "Plus Jakarta Sans", sans-serif; font-weight: 700; font-size: 19px; color: #fff; letter-spacing: -0.01em; }
+.login-proposition { position: relative; z-index: 1; max-width: 400px; }
+.login-proposition h2 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 30px; font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; color: #fff; margin: 0 0 16px; }
+.login-proposition p { color: rgba(255,255,255,0.78); font-size: 15px; line-height: 1.65; margin: 0; }
+.login-visual-footer { position: relative; z-index: 1; font-size: 12.5px; color: rgba(255,255,255,0.55); font-family: "JetBrains Mono", monospace; letter-spacing: 0.02em; }
+.login-form-side { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; background: #F8FAFC; }
+.login-topbar { padding: 24px 24px 0; }
+.login-topbar .login-brand-text { color: #0A1C38; }
+.login-form-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px; }
+.login-form-inner { width: 100%; max-width: 380px; margin: 0 auto; }
+.login-form-inner h1 { font-family: "Plus Jakarta Sans", sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -0.01em; color: #0A1C38; margin: 0 0 8px; }
+.login-form-inner .auth-sub { font-size: 14.5px; color: #475569; margin: 0 0 24px; }
+.login-form-inner .signin-form input { background: #fff; }
+.login-form-inner .signin-form .connect { background: #0A1C38; border-radius: 10px; padding: 12px 22px; }
+.login-form-inner .signin-form .connect:hover { background: #142c52; }
+.login-form-inner .intuit-buttons { text-align: center; }
+.intuit-caption { margin: 0 0 8px; color: var(--muted); font-size: 13px; font-weight: 600; text-align: center; }
+.login-form-side footer { padding: 0 24px 24px; text-align: center; }
+@media (min-width: 900px) { .login-visual { display: flex; } }
+.google-btn {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; margin: 0 0 12px;
+  border: 1px solid #CBD5E1; background: #fff; color: #0A1C38; border-radius: 10px; padding: 11px 16px;
+  font-weight: 600; font-size: 14px; text-decoration: none;
+}
+.google-btn:hover { background: #F1F5F9; }
