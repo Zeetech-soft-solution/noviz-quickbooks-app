@@ -747,6 +747,20 @@
         settingsBtn = el("button", "nz-new", "Settings");
         settingsBtn.type = "button";
         settingsBtn.onclick = function () { settingsPanel.hidden = !settingsPanel.hidden; if (!settingsPanel.hidden) { showCompanies(false); loadPolicyDocuments(); loadChatUsers(); } };
+        // Support: a ticket for Noviz support (support.js), in place of the chat.
+        var supportView = createSupportView(NovizSupportApi);
+        var supportBtn = el("button", "nz-new", "Support");
+        supportBtn.type = "button";
+        supportBtn.onclick = function () {
+            var toSupport = supportView.element.hidden;
+            showCompanies(false);
+            settingsPanel.hidden = true;
+            supportView.element.hidden = !toSupport;
+            list.hidden = toSupport;
+            composer.hidden = toSupport;
+            supportBtn.textContent = toSupport ? "Chat" : "Support";
+            if (toSupport) supportView.open();
+        };
         var helpLink = el("a", "nz-new", "Help & support");
         helpLink.href = "mailto:support@noviz.in?subject=" + encodeURIComponent("Noviz AI: support");
         var signOutBtn = el("button", "nz-new", "Sign out");
@@ -756,6 +770,7 @@
         actions.appendChild(newBtn);
         actions.appendChild(companiesBtn);
         actions.appendChild(settingsBtn);
+        actions.appendChild(supportBtn);
         actions.appendChild(helpLink);
         actions.appendChild(signOutBtn);
         header.appendChild(actions);
@@ -852,6 +867,7 @@
         root.appendChild(header);
         root.appendChild(settingsPanel);
         root.appendChild(companiesView);
+        root.appendChild(supportView.element);
         root.appendChild(list);
         root.appendChild(composer);
         root.appendChild(addDialog);
